@@ -1,0 +1,22 @@
+[
+  { "id": 1, "created_at": "2026-12-20T09:15:00Z", "customer_name": "Ana Souza", "channel": "email", "subject": "Não consigo acessar minha conta", "status": "open", "priority": "medium" },
+  { "id": 2, "created_at": "2026-12-20T11:40:00Z", "customer_name": "Bruno Lima", "channel": "chat", "subject": "Dúvida sobre a fatura de dezembro", "status": "open", "priority": "low" },
+  { "id": 3, "created_at": "2026-12-21T08:05:00Z", "customer_name": "Carla Mendes", "channel": "phone", "subject": "Produto chegou com defeito", "status": "in_progress", "priority": "high" },
+  { "id": 4, "created_at": "2026-12-21T14:30:00Z", "customer_name": "Diego Ferreira", "channel": "email", "subject": "Solicitação de reembolso", "status": "open", "priority": "medium" },
+  { "id": 5, "created_at": "2026-12-22T10:10:00Z", "customer_name": "Elisa Rocha", "channel": "chat", "subject": "Como trocar o plano", "status": "closed", "priority": "low" },
+  { "id": 6, "created_at": "2026-12-22T16:45:00Z", "customer_name": "Fábio Nunes", "channel": "phone", "subject": "Cobrança duplicada no cartão", "status": "open", "priority": "high" },
+  { "id": 7, "created_at": "2026-12-23T07:50:00Z", "customer_name": "Gabriela Alves", "channel": "email", "subject": "Erro ao exportar relatório", "status": "in_progress", "priority": "medium" },
+  { "id": 8, "created_at": "2026-12-23T12:20:00Z", "customer_name": "Hugo Martins", "channel": "chat", "subject": "Quero cancelar a assinatura", "status": "open", "priority": "medium" },
+  { "id": 9, "created_at": "2026-12-24T09:00:00Z", "customer_name": "Irene Castro", "channel": "email", "subject": "Pedido de nota fiscal", "status": "closed", "priority": "low" },
+  { "id": 10, "created_at": "2026-12-24T15:35:00Z", "customer_name": "João Pereira", "channel": "phone", "subject": "Aplicativo fecha sozinho", "status": "in_progress", "priority": "high" },
+  { "id": 11, "created_at": "2026-12-25T10:25:00Z", "customer_name": "Karina Dias", "channel": "chat", "subject": "Alterar endereço de entrega", "status": "open", "priority": "low" },
+  { "id": 12, "created_at": "2026-12-26T08:40:00Z", "customer_name": "Leandro Costa", "channel": "email", "subject": "Dúvida sobre garantia", "status": "open", "priority": "medium" },
+  { "id": 13, "created_at": "2026-12-26T13:15:00Z", "customer_name": "Marina Teixeira", "channel": "phone", "subject": "Senha não é aceita", "status": "closed", "priority": "medium" },
+  { "id": 14, "created_at": "2026-12-27T09:55:00Z", "customer_name": "Nelson Gomes", "channel": "chat", "subject": "Preço promocional não aplicado", "status": "open", "priority": "low" },
+  { "id": 15, "created_at": "2026-12-27T17:05:00Z", "customer_name": "Olívia Ramos", "channel": "email", "subject": "Solicitação de nova funcionalidade", "status": "in_progress", "priority": "low" },
+  { "id": 16, "created_at": "2026-12-28T10:30:00Z", "customer_name": "Paulo Santos", "channel": "phone", "subject": "Sistema lento no horário de pico", "status": "open", "priority": "medium" },
+  { "id": 17, "created_at": "2026-12-28T14:00:00Z", "customer_name": "Quézia Moura", "channel": "chat", "subject": "Não recebi o código de verificação", "status": "open", "priority": "high" },
+  { "id": 18, "created_at": "2026-12-28T18:20:00Z", "customer_name": "Rafael Barros", "channel": "email", "subject": "Atualizar dados cadastrais", "status": "closed", "priority": "low" },
+  { "id": 19, "created_at": "2026-12-29T08:10:00Z", "customer_name": "Sônia Vieira", "channel": "phone", "subject": "Integração com API falhando", "status": "in_progress", "priority": "medium" },
+  { "id": 20, "created_at": "2026-12-29T11:45:00Z", "customer_name": "Thiago Azevedo", "channel": "chat", "subject": "Dúvida sobre limites do plano", "status": "open", "priority": "low" }
+]
