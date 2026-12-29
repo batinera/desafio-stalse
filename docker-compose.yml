@@ -4,11 +4,17 @@ name: desafio-stalse
 #   docker compose up -d --build
 services:
   n8n:
-    image: docker.n8n.io/n8nio/n8n
+    image: docker.n8n.io/n8nio/n8n:3.7.6
     ports:
-      - "5678:5678"
+      - "127.0.0.1:5678:5678"
     volumes:
       - n8n_data:/home/node/.n8n
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5678/healthz').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
     restart: unless-stopped
 
   backend:
@@ -16,22 +22,30 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     ports:
-      - "5080:5080"
+      - "127.0.0.1:5080:5080"
     environment:
       N8n__WebhookUrl: http://n8n:5678/webhook/ticket-event
     volumes:
       - backend_data:/var/lib/inbox
-    depends_on:
-      - n8n
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:5080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
     restart: unless-stopped
 
   frontend:
     build:
       context: ./frontend
     ports:
-      - "3000:3000"
-    depends_on:
-      - backend
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/tickets').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
     restart: unless-stopped
 
   # Monitoramento: painel de uptime que checa backend, frontend e n8n pela rede do compose.
@@ -39,7 +53,7 @@ services:
   uptime-kuma:
     image: louislam/uptime-kuma:1
     ports:
-      - "3001:3001"
+      - "127.0.0.1:3001:3001"
     volumes:
       - uptime_kuma_data:/app/data
     restart: unless-stopped
