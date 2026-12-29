@@ -1,0 +1,12 @@
+**/bin
+**/obj
+**/*.db
+**/*.db-*
+**/.git
+**/node_modules
+frontend
+tests
+n8n
+screenshots
+data/.venv
+data/raw

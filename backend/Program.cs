@@ -69,6 +69,11 @@ app.MapPatch("/tickets/{id:int}", async (int id, TicketPatch patch, AppDb db, IL
     return Results.Ok(ticket);
 });
 
+app.MapGet("/health", async (AppDb db) =>
+    await db.Database.CanConnectAsync()
+        ? Results.Ok(new { status = "healthy" })
+        : Results.Json(new { status = "unhealthy" }, statusCode: 503));
+
 app.MapGet("/metrics", (IConfiguration config, IWebHostEnvironment env) =>
 {
     var path = Path.GetFullPath(Path.Combine(env.ContentRootPath, config["MetricsPath"]!));

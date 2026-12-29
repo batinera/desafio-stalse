@@ -1,0 +1,62 @@
+name: desafio-stalse
+
+# Sobe tudo com um comando: n8n, backend e frontend.
+#   docker compose up -d --build
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "5080:5080"
+    environment:
+      N8n__WebhookUrl: http://n8n:5678/webhook/ticket-event
+    volumes:
+      - backend_data:/var/lib/inbox
+    depends_on:
+      - n8n
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # Monitoramento: painel de uptime que checa backend, frontend e n8n pela rede do compose.
+  # Primeiro acesso: http://localhost:3001 (cria o usuário admin). Os monitores são cadastrados na UI.
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    ports:
+      - "3001:3001"
+    volumes:
+      - uptime_kuma_data:/app/data
+    restart: unless-stopped
+
+  # ETL é um job pontual: não sobe com `up`. Rode com:
+  #   docker compose --profile etl run --rm etl
+  etl:
+    profiles: ["etl"]
+    build:
+      context: ./data
+    volumes:
+      - ./data/raw:/app/raw:ro
+      - ./data/processed:/app/processed
+
+volumes:
+  # Mesmo volume do n8n/docker-compose.yml antigo: workflow e execuções são preservados.
+  n8n_data:
+    name: n8n_n8n_data
+  backend_data:
+  uptime_kuma_data:
