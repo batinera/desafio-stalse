@@ -37,19 +37,24 @@ app.MapGet("/tickets", async (AppDb db) =>
     Results.Ok(await db.Tickets.OrderByDescending(t => t.CreatedAt).ToListAsync()));
 
 app.MapGet("/tickets/{id:int}", async (int id, AppDb db) =>
-    await db.Tickets.FindAsync(id) is Ticket ticket ? Results.Ok(ticket) : Results.NotFound());
+    await db.Tickets.FindAsync(id) is Ticket ticket
+        ? Results.Ok(ticket)
+        : ApiErrors.Error(ErrorCode.TicketNotFound, 404, $"Ticket {id} was not found."));
 
 app.MapPatch("/tickets/{id:int}", async (int id, TicketPatch patch, AppDb db, ILogger<Program> log) =>
 {
     if (patch.Status is null && patch.Priority is null)
-        return Results.BadRequest(new { error = "Informe status ou priority." });
+        return ApiErrors.Error(ErrorCode.EmptyPatch, 400, "Request must include 'status' or 'priority'.");
     if (patch.Status is not null && !TicketRules.Statuses.Contains(patch.Status))
-        return Results.BadRequest(new { error = "Status inválido." });
+        return ApiErrors.Error(ErrorCode.InvalidStatus, 400,
+            $"Invalid status. Allowed values: {string.Join(", ", TicketRules.Statuses)}.");
     if (patch.Priority is not null && !TicketRules.Priorities.Contains(patch.Priority))
-        return Results.BadRequest(new { error = "Priority inválida." });
+        return ApiErrors.Error(ErrorCode.InvalidPriority, 400,
+            $"Invalid priority. Allowed values: {string.Join(", ", TicketRules.Priorities)}.");
 
     var ticket = await db.Tickets.FindAsync(id);
-    if (ticket is null) return Results.NotFound();
+    if (ticket is null)
+        return ApiErrors.Error(ErrorCode.TicketNotFound, 404, $"Ticket {id} was not found.");
 
     var oldStatus = ticket.Status;
     var oldPriority = ticket.Priority;
@@ -67,7 +72,9 @@ app.MapPatch("/tickets/{id:int}", async (int id, TicketPatch patch, AppDb db, IL
 app.MapGet("/metrics", (IConfiguration config, IWebHostEnvironment env) =>
 {
     var path = Path.GetFullPath(Path.Combine(env.ContentRootPath, config["MetricsPath"]!));
-    if (!File.Exists(path)) return Results.StatusCode(503);
+    if (!File.Exists(path))
+        return ApiErrors.Error(ErrorCode.MetricsUnavailable, 503,
+            "Metrics file not found. Run data/etl.py first.");
     return Results.Content(File.ReadAllText(path), "application/json");
 });
 
