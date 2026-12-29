@@ -14,6 +14,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Aplica o tema salvo antes da primeira pintura, para não piscar a cor errada.
+const THEME_SCRIPT = `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}`;
+
 export const metadata: Metadata = {
   title: "Mini Inbox",
   description: "Caixa de tickets de suporte",
@@ -23,9 +26,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <Suspense fallback={<div className="h-14 border-b border-zinc-200 bg-white" />}>
           <Nav />
         </Suspense>

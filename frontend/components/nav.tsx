@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import ThemeToggle from "@/components/theme-toggle";
 
 const ITEMS = [
   { href: "/tickets", label: "Tickets" },
@@ -37,6 +38,7 @@ export default function Nav() {
             );
           })}
         </nav>
+        <ThemeToggle />
       </div>
     </header>
   );
