@@ -6,7 +6,9 @@ Com Docker e `docker compose` instalados, um único comando sobe n8n, backend e 
 docker compose up -d --build
 ```
 
-A primeira vez demora, porque baixa as imagens e faz o build. Os próximos `up` são rápidos.
+A primeira vez demora, porque baixa as imagens e faz o build. Medido em WSL2 com as imagens base já locais, o build sem cache de backend e frontend levou cerca de 2 minutos. O download da imagem do n8n (cerca de 1,1 GB) soma a isso e depende da conexão. Os próximos `up` são rápidos.
+
+Mesmo com as imagens prontas, o primeiro boot do n8n é um pouco mais lento: ele cria o banco no volume vazio e roda as migrations iniciais. Em uma máquina com as imagens em cache, isso leva alguns segundos. Os serviços ficam prontos em cerca de 10 a 15 segundos depois do `up`. Se o frontend abrir antes de o workflow do n8n estar publicado, espere a etapa de [primeira vez: n8n](#primeira-vez-n8n) antes de testar o webhook.
 
 ## Serviços
 
