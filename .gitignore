@@ -1,0 +1,10 @@
+bin/
+obj/
+*.db*
+node_modules/
+.next/
+.env*
+data/.venv/
+data/raw/*
+!data/raw/.gitkeep
+__pycache__/
