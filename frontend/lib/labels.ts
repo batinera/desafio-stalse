@@ -17,3 +17,17 @@ export function label(value: string): string {
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 }
+
+export function formatDay(isoDate: string): string {
+  const [, month, day] = isoDate.split("-");
+  return day && month ? `${day}/${month}` : isoDate;
+}
+
+export function initials(name: string): string {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+}

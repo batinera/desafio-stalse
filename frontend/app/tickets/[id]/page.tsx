@@ -2,19 +2,51 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { getTicket, patchTicket, type Priority, type Status, type Ticket } from "@/lib/api";
 import { PriorityBadge, StatusBadge } from "@/components/badges";
-import { formatDate, label } from "@/lib/labels";
+import { Card, Segmented, Skeleton } from "@/components/ui";
+import { formatDate, initials, label } from "@/lib/labels";
 
-const STATUSES: Status[] = ["open", "in_progress", "closed"];
-const PRIORITIES: Priority[] = ["low", "medium", "high"];
+const STATUS_OPTIONS: { value: Status; label: string }[] = [
+  { value: "open", label: "Aberto" },
+  { value: "in_progress", label: "Em andamento" },
+  { value: "closed", label: "Fechado" },
+];
+
+const PRIORITY_OPTIONS: { value: Priority; label: string }[] = [
+  { value: "low", label: "Baixa" },
+  { value: "medium", label: "Média" },
+  { value: "high", label: "Alta" },
+];
 
 export default function TicketDetailPage() {
   return (
-    <Suspense fallback={<p>Carregando ticket...</p>}>
+    <Suspense fallback={<DetailSkeleton />}>
       <TicketDetail />
     </Suspense>
+  );
+}
+
+function DetailSkeleton() {
+  return (
+    <div className="space-y-6">
+      <Skeleton className="h-4 w-40" />
+      <Skeleton className="h-8 w-2/3" />
+      <div className="grid gap-4 md:grid-cols-5">
+        <Skeleton className="h-56 md:col-span-3" />
+        <Skeleton className="h-56 md:col-span-2" />
+      </div>
+    </div>
+  );
+}
+
+function Field({ term, children }: { term: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="text-sm text-zinc-500">{term}</dt>
+      <dd className="mt-1 font-medium text-zinc-900">{children}</dd>
+    </div>
   );
 }
 
@@ -25,6 +57,7 @@ function TicketDetail() {
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -34,11 +67,19 @@ function TicketDetail() {
       .finally(() => setLoading(false));
   }, [ticketId]);
 
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setSaved(false), 2500);
+    return () => clearTimeout(timer);
+  }, [saved]);
+
   async function update(patch: { status?: Status; priority?: Priority }) {
     setSaving(true);
+    setSaved(false);
     setError(null);
     try {
       setTicket(await patchTicket(ticketId, patch));
+      setSaved(true);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -46,64 +87,103 @@ function TicketDetail() {
     }
   }
 
-  if (loading) return <p>Carregando ticket...</p>;
-  if (error && !ticket) return <p className="text-red-600">Erro: {error}</p>;
+  if (loading) return <DetailSkeleton />;
+  if (error && !ticket) {
+    return (
+      <div className="space-y-4">
+        <Link href="/tickets" className="text-sm text-blue-700 hover:underline">
+          ← Voltar para tickets
+        </Link>
+        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          Erro: {error}
+        </p>
+      </div>
+    );
+  }
   if (!ticket) return null;
 
   return (
     <div className="space-y-6">
-      <Link href="/tickets" className="text-blue-700 hover:underline">← Voltar para tickets</Link>
+      <nav aria-label="Caminho" className="text-sm text-zinc-500">
+        <Link href="/tickets" className="hover:text-zinc-900">
+          Tickets
+        </Link>
+        <span className="mx-2" aria-hidden>
+          /
+        </span>
+        <span className="text-zinc-900">#{ticket.id}</span>
+      </nav>
 
-      <div className="rounded border bg-white p-6 space-y-2">
-        <h1 className="text-2xl font-semibold">{ticket.subject}</h1>
-        <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
-          <dt className="text-zinc-500">Cliente</dt>
-          <dd>{ticket.customer_name}</dd>
-          <dt className="text-zinc-500">Canal</dt>
-          <dd>{label(ticket.channel)}</dd>
-          <dt className="text-zinc-500">Criado em</dt>
-          <dd>{formatDate(ticket.created_at)}</dd>
-          <dt className="text-zinc-500">Status</dt>
-          <dd><StatusBadge status={ticket.status} /></dd>
-          <dt className="text-zinc-500">Prioridade</dt>
-          <dd><PriorityBadge priority={ticket.priority} /></dd>
-        </dl>
-      </div>
-
-      <div className="rounded border bg-white p-6 space-y-5">
-        <div className="space-y-2">
-          <span className="block text-sm font-medium text-zinc-600">Alterar status</span>
-          <div className="flex flex-wrap gap-2">
-            {STATUSES.map((s) => (
-              <button
-                key={s}
-                disabled={saving || ticket.status === s}
-                onClick={() => update({ status: s })}
-                className="rounded-md border px-4 py-2 text-sm font-medium transition-colors enabled:hover:bg-zinc-100 disabled:cursor-default disabled:bg-zinc-900 disabled:text-white"
-              >
-                {label(s)}
-              </button>
-            ))}
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-3">
+          <h1 className="text-2xl font-semibold tracking-tight">{ticket.subject}</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge status={ticket.status} />
+            <PriorityBadge priority={ticket.priority} />
           </div>
         </div>
+        <p aria-live="polite" className="min-h-5 text-sm text-zinc-500">
+          {saving && "Salvando alterações..."}
+          {!saving && saved && <span className="text-emerald-700">✓ Alterações salvas</span>}
+        </p>
+      </header>
 
-        <div className="space-y-2">
-          <span className="block text-sm font-medium text-zinc-600">Alterar prioridade</span>
-          <div className="flex flex-wrap gap-2">
-            {PRIORITIES.map((p) => (
-              <button
-                key={p}
-                disabled={saving || ticket.priority === p}
-                onClick={() => update({ priority: p })}
-                className="rounded-md border px-4 py-2 text-sm font-medium transition-colors enabled:hover:bg-zinc-100 disabled:cursor-default disabled:bg-zinc-900 disabled:text-white"
-              >
-                {label(p)}
-              </button>
-            ))}
+      {error && (
+        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          Não foi possível salvar: {error}
+        </p>
+      )}
+
+      <div className="grid gap-4 md:grid-cols-5">
+        <Card delay={0} className="md:col-span-3">
+          <h2 className="mb-5 font-semibold">Detalhes do ticket</h2>
+          <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+            <Field term="Cliente">
+              <span className="flex items-center gap-2.5">
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-zinc-100 text-[11px] font-semibold text-zinc-700">
+                  {initials(ticket.customer_name)}
+                </span>
+                {ticket.customer_name}
+              </span>
+            </Field>
+            <Field term="Canal">{label(ticket.channel)}</Field>
+            <Field term="Criado em">
+              <span className="tabular-nums">{formatDate(ticket.created_at)}</span>
+            </Field>
+            <Field term="Número">
+              <span className="tabular-nums">#{ticket.id}</span>
+            </Field>
+          </dl>
+        </Card>
+
+        <Card delay={80} className="space-y-6 md:col-span-2">
+          <div className="space-y-3">
+            <div>
+              <h2 className="font-semibold">Status</h2>
+              <p className="text-sm text-zinc-500">Mudar o status atualiza a lista de tickets.</p>
+            </div>
+            <Segmented<Status>
+              label="Alterar status"
+              value={ticket.status}
+              disabled={saving}
+              onChange={(next) => next !== ticket.status && update({ status: next })}
+              options={STATUS_OPTIONS}
+            />
           </div>
-        </div>
-
-        {error && <p className="text-red-600">Erro ao salvar: {error}</p>}
+          <div className="space-y-3">
+            <div>
+              <h2 className="font-semibold">Prioridade</h2>
+              <p className="text-sm text-zinc-500">Alta prioridade dispara um aviso no n8n.</p>
+            </div>
+            <Segmented<Priority>
+              label="Alterar prioridade"
+              value={ticket.priority}
+              disabled={saving}
+              onChange={(next) => next !== ticket.priority && update({ priority: next })}
+              options={PRIORITY_OPTIONS}
+            />
+          </div>
+        </Card>
       </div>
     </div>
   );
