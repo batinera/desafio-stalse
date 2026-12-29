@@ -73,6 +73,14 @@ npm run dev
 
 Abra `http://localhost:3000`. A URL da API é `http://localhost:5080` por padrão. Para mudar, defina `NEXT_PUBLIC_API_URL`.
 
+## Testes
+
+```bash
+dotnet test backend.Tests
+```
+
+Os testes cobrem as regras que decidem quando o webhook é disparado (`TicketRules.WebhookReasons`).
+
 ## Endpoints
 
 | Método | Rota | Descrição |
