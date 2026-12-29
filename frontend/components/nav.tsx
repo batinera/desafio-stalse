@@ -14,11 +14,8 @@ export default function Nav() {
 
   return (
     <header className="sticky top-0 z-20 border-b border-zinc-200 bg-white">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-8 px-6">
-        <Link href="/tickets" className="flex items-center gap-2.5 font-semibold tracking-tight">
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-blue-600 text-xs font-bold text-white">
-            MI
-          </span>
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:gap-8 sm:px-6">
+        <Link href="/tickets" className="whitespace-nowrap font-semibold tracking-tight">
           Mini Inbox
         </Link>
         <nav aria-label="Principal" className="flex gap-1">

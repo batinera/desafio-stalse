@@ -61,10 +61,10 @@ export default function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={dark ? "Ativar tema claro" : "Ativar tema escuro"}
-      className="ml-auto inline-flex items-center gap-2 rounded-md border border-zinc-200 px-3 py-1.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
+      className="ml-auto inline-flex shrink-0 items-center gap-2 rounded-md border border-zinc-200 px-3 py-1.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
     >
       {dark ? <SunIcon /> : <MoonIcon />}
-      {dark ? "Claro" : "Escuro"}
+      <span className="hidden sm:inline">{dark ? "Claro" : "Escuro"}</span>
     </button>
   );
 }

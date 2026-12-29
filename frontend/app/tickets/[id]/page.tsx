@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { getTicket, patchTicket, type Priority, type Status, type Ticket } from "@/lib/api";
 import { PriorityBadge, StatusBadge } from "@/components/badges";
 import { Card, Segmented, Skeleton } from "@/components/ui";
+import { ArrowLeftIcon, CheckIcon } from "@/components/icons";
 import { formatDate, initials, label } from "@/lib/labels";
 
 const STATUS_OPTIONS: { value: Status; label: string }[] = [
@@ -33,7 +34,7 @@ function DetailSkeleton() {
     <div className="space-y-6">
       <Skeleton className="h-4 w-40" />
       <Skeleton className="h-8 w-2/3" />
-      <div className="grid gap-4 md:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-5">
         <Skeleton className="h-56 md:col-span-3" />
         <Skeleton className="h-56 md:col-span-2" />
       </div>
@@ -91,8 +92,9 @@ function TicketDetail() {
   if (error && !ticket) {
     return (
       <div className="space-y-4">
-        <Link href="/tickets" className="text-sm text-blue-700 hover:underline">
-          ← Voltar para tickets
+        <Link href="/tickets" className="inline-flex items-center gap-1.5 text-sm text-blue-700 hover:underline">
+          <ArrowLeftIcon className="h-3.5 w-3.5" />
+          Voltar para tickets
         </Link>
         <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           Erro: {error}
@@ -124,7 +126,12 @@ function TicketDetail() {
         </div>
         <p aria-live="polite" className="min-h-5 text-sm text-zinc-500">
           {saving && "Salvando alterações..."}
-          {!saving && saved && <span className="text-emerald-700">✓ Alterações salvas</span>}
+          {!saving && saved && (
+            <span className="inline-flex items-center gap-1.5 text-emerald-700">
+              <CheckIcon className="h-3.5 w-3.5" />
+              Alterações salvas
+            </span>
+          )}
         </p>
       </header>
 
@@ -134,8 +141,8 @@ function TicketDetail() {
         </p>
       )}
 
-      <div className="grid gap-4 md:grid-cols-5">
-        <Card delay={0} className="md:col-span-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-5">
+        <Card className="md:col-span-3">
           <h2 className="mb-5 font-semibold">Detalhes do ticket</h2>
           <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
             <Field term="Cliente">
@@ -156,7 +163,7 @@ function TicketDetail() {
           </dl>
         </Card>
 
-        <Card delay={80} className="space-y-6 md:col-span-2">
+        <Card className="space-y-6 md:col-span-2">
           <div className="space-y-3">
             <div>
               <h2 className="font-semibold">Status</h2>

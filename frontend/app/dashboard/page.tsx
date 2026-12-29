@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getMetrics, type Metrics } from "@/lib/api";
-import { Card, Kpi, Skeleton } from "@/components/ui";
+import { Card, Skeleton, Stats } from "@/components/ui";
 import { ColumnChart, Donut, HorizontalBars } from "@/components/charts";
 import { formatDate, formatDay, label } from "@/lib/labels";
 
@@ -71,27 +71,25 @@ export default function DashboardPage() {
         </p>
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Kpi delay={0} label="Total de tickets" value={metrics.total_tickets.toLocaleString("pt-BR")} hint={metrics.source} accent="bg-blue-500" />
-        <Kpi delay={60} label="Dias com tickets" value={metrics.tickets_per_day.length} hint="Dias com pelo menos um ticket" />
-        <Kpi
-          delay={120}
-          label="Dia de pico"
-          value={peak.count}
-          hint={peak.count > 0 ? `${formatDay(peak.date)} · ${peak.count} tickets` : "Sem dados"}
-          accent="bg-amber-500"
-        />
-        <Kpi
-          delay={180}
-          label="Canal principal"
-          value={`${topChannelShare}%`}
-          hint={topChannel ? label(topChannel.name) : "Sem dados"}
-          accent="bg-emerald-500"
-        />
-      </div>
+      <Stats
+        items={[
+          { label: "Total de tickets", value: metrics.total_tickets.toLocaleString("pt-BR"), hint: metrics.source },
+          { label: "Dias com tickets", value: metrics.tickets_per_day.length, hint: "Com pelo menos um ticket" },
+          {
+            label: "Dia de pico",
+            value: peak.count,
+            hint: peak.count > 0 ? `${formatDay(peak.date)} · ${peak.count} tickets` : "Sem dados",
+          },
+          {
+            label: "Canal principal",
+            value: `${topChannelShare}%`,
+            hint: topChannel ? label(topChannel.name) : "Sem dados",
+          },
+        ]}
+      />
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card delay={240} className="lg:col-span-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
           <div className="mb-6">
             <h2 className="font-semibold">Tickets por dia</h2>
             <p className="text-sm text-zinc-500">Últimos 30 dias com registros</p>
@@ -99,7 +97,7 @@ export default function DashboardPage() {
           <ColumnChart data={days.map((d) => ({ label: formatDay(d.date), value: d.count }))} />
         </Card>
 
-        <Card delay={300}>
+        <Card>
           <div className="mb-6">
             <h2 className="font-semibold">Canais</h2>
             <p className="text-sm text-zinc-500">Distribuição dos tickets</p>
@@ -114,8 +112,8 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card delay={360}>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <Card>
           <div className="mb-6">
             <h2 className="font-semibold">Prioridades</h2>
             <p className="text-sm text-zinc-500">Quantidade por nível de prioridade</p>
@@ -129,7 +127,7 @@ export default function DashboardPage() {
           />
         </Card>
 
-        <Card delay={420}>
+        <Card>
           <div className="mb-6">
             <h2 className="font-semibold">Principais tipos</h2>
             <p className="text-sm text-zinc-500">Os 5 tópicos mais frequentes</p>

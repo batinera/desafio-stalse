@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { getTickets, type Status, type Ticket } from "@/lib/api";
 import { PriorityBadge, StatusBadge } from "@/components/badges";
-import { Card, Kpi, Segmented, Skeleton } from "@/components/ui";
+import { Card, Segmented, Skeleton } from "@/components/ui";
+import { SearchIcon, SortIcon } from "@/components/icons";
 import { formatDate, initials, label } from "@/lib/labels";
 
 type SortKey = "created_at" | "customer_name" | "channel" | "status" | "priority";
@@ -41,7 +42,6 @@ function SortHeader({
   onSort: (key: SortKey) => void;
 }) {
   const active = sort.key === sortKey;
-  const indicator = active ? (sort.dir === "asc" ? "▲" : "▼") : "↕";
   return (
     <th
       scope="col"
@@ -56,18 +56,11 @@ function SortHeader({
         }`}
       >
         {text}
-        <span className={`text-[10px] ${active ? "text-blue-600" : "text-zinc-300"}`}>{indicator}</span>
+        <span className={active ? "text-blue-600" : "text-zinc-300"}>
+          <SortIcon direction={active ? sort.dir : null} />
+        </span>
       </button>
     </th>
-  );
-}
-
-function SearchIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4 text-zinc-400" aria-hidden>
-      <circle cx="9" cy="9" r="5.5" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M13.5 13.5L17 17" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
   );
 }
 
@@ -127,21 +120,18 @@ export default function TicketsPage() {
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">Tickets</h1>
-        <p className="mt-1 text-sm text-zinc-600">Acompanhe o atendimento e priorize o que está em aberto.</p>
-      </header>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {loading ? (
-          Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-28" />)
-        ) : (
-          <>
-            <Kpi delay={0} label="Total" value={counts.all} hint="Todos os tickets" />
-            <Kpi delay={60} label="Abertos" value={counts.open} accent="bg-blue-500" />
-            <Kpi delay={120} label="Em andamento" value={counts.in_progress} accent="bg-amber-500" />
-            <Kpi delay={180} label="Alta prioridade em aberto" value={urgent} accent="bg-red-500" />
-          </>
+        {!error && (
+          <div className="mt-1 text-sm text-zinc-600">
+            {loading ? (
+              <Skeleton className="mt-1 h-4 w-72" />
+            ) : (
+              <>
+                {counts.open} abertos e {counts.in_progress} em andamento. {urgent} com alta prioridade em aberto.
+              </>
+            )}
+          </div>
         )}
-      </div>
+      </header>
 
       {error && (
         <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -149,7 +139,7 @@ export default function TicketsPage() {
         </p>
       )}
 
-      <Card flush delay={200}>
+      <Card flush>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 px-5 py-4">
           <Segmented<StatusFilter>
             label="Filtrar por status"
@@ -162,7 +152,7 @@ export default function TicketsPage() {
               { value: "closed", label: "Fechados", count: counts.closed },
             ]}
           />
-          <label className="relative block w-full sm:w-72">
+          <label className="relative block w-full sm:w-96">
             <span className="sr-only">Buscar tickets</span>
             <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
               <SearchIcon />

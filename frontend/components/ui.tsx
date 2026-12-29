@@ -7,46 +7,30 @@ export function delayStyle(ms: number): CSSProperties {
 export function Card({
   children,
   className = "",
-  delay = 0,
   flush = false,
 }: {
   children: ReactNode;
   className?: string;
-  delay?: number;
   flush?: boolean;
 }) {
   return (
-    <section
-      className={`rise rounded-xl border border-zinc-200/80 bg-white shadow-sm ${flush ? "" : "p-5"} ${className}`}
-      style={delayStyle(delay)}
-    >
+    <section className={`rounded-xl border border-zinc-200 bg-white ${flush ? "" : "p-5"} ${className}`}>
       {children}
     </section>
   );
 }
 
-export function Kpi({
-  label,
-  value,
-  hint,
-  accent,
-  delay = 0,
-}: {
-  label: string;
-  value: string | number;
-  hint?: string;
-  accent?: string;
-  delay?: number;
-}) {
+export function Stats({ items }: { items: { label: string; value: string | number; hint?: string }[] }) {
   return (
-    <Card delay={delay}>
-      <p className="flex items-center gap-2 text-sm text-zinc-600">
-        {accent && <span className={`h-2 w-2 rounded-full ${accent}`} aria-hidden />}
-        {label}
-      </p>
-      <p className="mt-2 text-3xl font-semibold tabular-nums tracking-tight">{value}</p>
-      {hint && <p className="mt-1 truncate text-xs text-zinc-500">{hint}</p>}
-    </Card>
+    <dl className="grid divide-zinc-200 border-y border-zinc-200 sm:grid-cols-2 sm:divide-x lg:grid-cols-4">
+      {items.map((item) => (
+        <div key={item.label} className="px-1 py-4 sm:px-5 first:sm:pl-0">
+          <dt className="text-sm text-zinc-600">{item.label}</dt>
+          <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{item.value}</dd>
+          {item.hint && <p className="mt-0.5 truncate text-xs text-zinc-500">{item.hint}</p>}
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -78,9 +62,9 @@ export function Segmented<T extends string>({
             aria-pressed={active}
             disabled={disabled}
             onClick={() => onChange(option.value)}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-60 ${
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
               active
-                ? "bg-white text-zinc-900 shadow-sm ring-1 ring-zinc-200"
+                ? "bg-white text-zinc-900 ring-1 ring-zinc-200"
                 : "text-zinc-600 hover:text-zinc-900"
             }`}
           >
