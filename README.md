@@ -83,12 +83,12 @@ Os testes cobrem as regras que decidem quando o webhook é disparado (`TicketRul
 
 ## Endpoints
 
-| Método | Rota | Descrição |
-|---|---|---|
-| GET | `/tickets` | Lista os tickets, mais recentes primeiro |
-| GET | `/tickets/{id}` | Detalhe de um ticket |
-| PATCH | `/tickets/{id}` | Altera `status` e/ou `priority` |
-| GET | `/metrics` | Devolve o `metrics.json` gerado pelo ETL |
+| Método | Rota            | Descrição                                |
+| ------ | --------------- | ---------------------------------------- |
+| GET    | `/tickets`      | Lista os tickets, mais recentes primeiro |
+| GET    | `/tickets/{id}` | Detalhe de um ticket                     |
+| PATCH  | `/tickets/{id}` | Altera `status` e/ou `priority`          |
+| GET    | `/metrics`      | Devolve o `metrics.json` gerado pelo ETL |
 
 Corpo do PATCH (um ou os dois campos):
 
@@ -97,22 +97,24 @@ Corpo do PATCH (um ou os dois campos):
 ```
 
 Valores aceitos:
+
 - `status`: `open`, `in_progress`, `closed`
 - `priority`: `low`, `medium`, `high`
 
 Erros seguem o formato `{ "code": "...", "message": "..." }`:
 
-| Status HTTP | `code` | Quando |
-|---|---|---|
-| 404 | `TICKET_NOT_FOUND` | Ticket não existe |
-| 400 | `EMPTY_PATCH` | PATCH sem `status` nem `priority` |
-| 400 | `INVALID_STATUS` | Status fora dos valores aceitos |
-| 400 | `INVALID_PRIORITY` | Prioridade fora dos valores aceitos |
-| 503 | `METRICS_UNAVAILABLE` | `metrics.json` não encontrado (rode o ETL) |
+| Status HTTP | `code`                | Quando                                     |
+| ----------- | --------------------- | ------------------------------------------ |
+| 404         | `TICKET_NOT_FOUND`    | Ticket não existe                          |
+| 400         | `EMPTY_PATCH`         | PATCH sem `status` nem `priority`          |
+| 400         | `INVALID_STATUS`      | Status fora dos valores aceitos            |
+| 400         | `INVALID_PRIORITY`    | Prioridade fora dos valores aceitos        |
+| 503         | `METRICS_UNAVAILABLE` | `metrics.json` não encontrado (rode o ETL) |
 
 ## Webhook para o n8n
 
 O backend envia um `POST` para `http://localhost:5678/webhook/ticket-event` quando:
+
 - o status muda para `closed`, ou
 - a prioridade muda para `high`.
 
@@ -138,6 +140,26 @@ Exemplo de payload (ticket fechado):
 ```
 
 `reasons` pode conter `status_closed`, `priority_high` ou os dois.
+
+## Interface
+
+Tela de tickets no tema claro:
+
+![Tickets no tema claro](screenshots/tickets-light.png)
+
+Dashboard no tema claro:
+
+![Dashboard no tema claro](screenshots/dashboard-light.png)
+
+Tela de tickets no tema escuro:
+
+![Tickets no tema escuro](screenshots/tickets-dark.png)
+
+Dashboard no tema escuro:
+
+![Dashboard no tema escuro](screenshots/dashboard-dark.png)
+
+## Fluxo no n8n
 
 Print do fluxo executado no n8n (entrada do Webhook):
 
