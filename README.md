@@ -76,7 +76,7 @@ Abra `http://localhost:3000`. A URL da API é `http://localhost:5080` por padrã
 ## Testes
 
 ```bash
-dotnet test backend.Tests
+dotnet test tests/Backend.Tests
 ```
 
 Os testes cobrem as regras que decidem quando o webhook é disparado (`TicketRules.WebhookReasons`).
