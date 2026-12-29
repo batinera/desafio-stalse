@@ -2,6 +2,19 @@
 
 Caixa de tickets de suporte com backend em .NET 10, frontend em Next.js, ETL em Python (pandas) e um workflow no n8n que recebe eventos do backend.
 
+## Estrutura do repositório
+
+```
+backend/            API .NET 10 (Program.cs, rotas, EF Core, seeds, Dockerfile)
+frontend/           Next.js (App Router): tickets, detalhe e dashboard (Dockerfile)
+data/               ETL (etl.py), requirements.txt, Dockerfile, raw/ (CSV do Kaggle) e processed/ (metrics.json)
+n8n/                docker-compose.yml do n8n e workflow.json
+tests/              testes xUnit do backend (regras do webhook)
+docs/               documentação detalhada
+screenshots/        prints da interface e do fluxo no n8n
+docker-compose.yml  n8n, backend, frontend e Uptime Kuma em containers
+```
+
 ## Pré-requisitos
 
 - .NET SDK 10
@@ -63,13 +76,26 @@ docker compose up -d --build
 
 Veja [Rodar tudo com Docker](docs/docker.md).
 
+## Testes
+
+Backend (xUnit), cobre as regras que decidem quando o webhook é disparado:
+
+```bash
+dotnet test tests/Backend.Tests
+```
+
+Frontend (lógica pura: rótulos, busca, filtro e ordenação dos tickets). Usa `node:test` e `tsc`, sem dependências novas:
+
+```bash
+cd frontend
+npm test
+```
+
 ## Documentação
 
 - [Rodar tudo com Docker](docs/docker.md): serviços, ETL em container, reset de dados
 - [API (Swagger)](http://localhost:5080/swagger): contrato, endpoints, schemas e erros, com o backend rodando
 - [n8n e webhook](docs/webhook-n8n.md): quando dispara, payload, importar o workflow
 - [Monitoramento](docs/monitoring.md): health checks, Uptime Kuma, alertas
-- [Testes](docs/tests.md): testes do backend
 - [Interface](docs/interface.md): prints das telas e do fluxo no n8n
 - [Próximos passos](docs/next-steps.md): autenticação, webhook seguro, fila para os dados e o que falta para produção
-- [Estrutura do repositório](docs/structure.md)

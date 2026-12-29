@@ -17,7 +17,6 @@ builder.Services.AddHttpClient("n8n", c => c.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
     p.WithOrigins("http://localhost:3000").AllowAnyHeader().AllowAnyMethod()));
 
-// Contrato da API: Swagger UI em /swagger.
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(o => o.SwaggerDoc("v1", new()
 {
@@ -79,7 +78,6 @@ app.MapPatch("/tickets/{id:int}", async (int id, TicketPatch patch, AppDb db, IL
     await db.SaveChangesAsync();
 
     var reasons = TicketRules.WebhookReasons(oldStatus, oldPriority, ticket.Status, ticket.Priority);
-    // Dispara em segundo plano: a resposta do PATCH não espera o n8n (timeout de 5 s).
     if (reasons.Count > 0)
         _ = NotifyN8nAsync(ticket, reasons);
 

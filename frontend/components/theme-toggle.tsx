@@ -52,7 +52,6 @@ export default function ThemeToggle() {
     try {
       localStorage.setItem("theme", next ? "dark" : "light");
     } catch {
-      // Sem localStorage (modo privado, por exemplo): a troca vale só para a página atual.
     }
   }
 

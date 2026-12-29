@@ -23,7 +23,6 @@ export function compareTickets(a: Ticket, b: Ticket, key: SortKey): number {
   }
 }
 
-// Filtra por status e por texto (cliente, assunto, canal, status ou prioridade, sem diferenciar maiúsculas).
 export function filterTickets(tickets: Ticket[], query: string, statusFilter: StatusFilter): Ticket[] {
   const q = query.trim().toLowerCase();
   return tickets.filter(

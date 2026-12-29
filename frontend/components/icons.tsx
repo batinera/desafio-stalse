@@ -37,7 +37,6 @@ export function ArrowLeftIcon({ className = "h-4 w-4" }: IconProps) {
   );
 }
 
-// direction null = coluna não ordenada: mostra as duas setas, esmaecidas.
 export function SortIcon({ direction }: { direction: "asc" | "desc" | null }) {
   return (
     <svg viewBox="0 0 10 12" className="h-3 w-2.5" aria-hidden>
