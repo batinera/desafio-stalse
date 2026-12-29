@@ -17,8 +17,19 @@ builder.Services.AddHttpClient("n8n", c => c.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
     p.WithOrigins("http://localhost:3000").AllowAnyHeader().AllowAnyMethod()));
 
+// Contrato da API: Swagger UI em /swagger.
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(o => o.SwaggerDoc("v1", new()
+{
+    Title = "Mini Inbox API",
+    Version = "v1",
+    Description = "API de tickets de suporte e métricas do ETL."
+}));
+
 var app = builder.Build();
 app.UseCors();
+app.UseSwagger();
+app.UseSwaggerUI(o => o.SwaggerEndpoint("/swagger/v1/swagger.json", "Mini Inbox API v1"));
 
 using (var scope = app.Services.CreateScope())
 {
@@ -34,12 +45,17 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.MapGet("/tickets", async (AppDb db) =>
-    Results.Ok(await db.Tickets.OrderByDescending(t => t.CreatedAt).ToListAsync()));
+    Results.Ok(await db.Tickets.OrderByDescending(t => t.CreatedAt).ToListAsync()))
+    .WithTags("Tickets").WithSummary("Lista os tickets, mais recentes primeiro")
+    .Produces<List<Ticket>>(StatusCodes.Status200OK);
 
 app.MapGet("/tickets/{id:int}", async (int id, AppDb db) =>
     await db.Tickets.FindAsync(id) is Ticket ticket
         ? Results.Ok(ticket)
-        : ApiErrors.Error(ErrorCode.TicketNotFound, 404, $"Ticket {id} was not found."));
+        : ApiErrors.Error(ErrorCode.TicketNotFound, 404, $"Ticket {id} was not found."))
+    .WithTags("Tickets").WithSummary("Detalhe de um ticket")
+    .Produces<Ticket>(StatusCodes.Status200OK)
+    .Produces(StatusCodes.Status404NotFound);
 
 app.MapPatch("/tickets/{id:int}", async (int id, TicketPatch patch, AppDb db, ILogger<Program> log) =>
 {
@@ -63,16 +79,22 @@ app.MapPatch("/tickets/{id:int}", async (int id, TicketPatch patch, AppDb db, IL
     await db.SaveChangesAsync();
 
     var reasons = TicketRules.WebhookReasons(oldStatus, oldPriority, ticket.Status, ticket.Priority);
+    // Dispara em segundo plano: a resposta do PATCH não espera o n8n (timeout de 5 s).
     if (reasons.Count > 0)
-        await NotifyN8nAsync(ticket, reasons);
+        _ = NotifyN8nAsync(ticket, reasons);
 
     return Results.Ok(ticket);
-});
+})
+    .WithTags("Tickets").WithSummary("Altera status e/ou prioridade. Dispara o webhook do n8n na transição")
+    .Produces<Ticket>(StatusCodes.Status200OK)
+    .Produces(StatusCodes.Status400BadRequest)
+    .Produces(StatusCodes.Status404NotFound);
 
 app.MapGet("/health", async (AppDb db) =>
     await db.Database.CanConnectAsync()
         ? Results.Ok(new { status = "healthy" })
-        : Results.Json(new { status = "unhealthy" }, statusCode: 503));
+        : Results.Json(new { status = "unhealthy" }, statusCode: 503))
+    .WithTags("Sistema").WithSummary("Health check: API acessa o banco");
 
 app.MapGet("/metrics", (IConfiguration config, IWebHostEnvironment env) =>
 {
@@ -81,7 +103,10 @@ app.MapGet("/metrics", (IConfiguration config, IWebHostEnvironment env) =>
         return ApiErrors.Error(ErrorCode.MetricsUnavailable, 503,
             "Metrics file not found. Run data/etl.py first.");
     return Results.Content(File.ReadAllText(path), "application/json");
-});
+})
+    .WithTags("Métricas").WithSummary("Devolve o metrics.json gerado pelo ETL")
+    .Produces(StatusCodes.Status200OK, contentType: "application/json")
+    .Produces(StatusCodes.Status503ServiceUnavailable);
 
 app.Run();
 
