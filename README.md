@@ -133,11 +133,11 @@ Exemplo de payload (ticket fechado):
 
 Print do fluxo executado no n8n (entrada do Webhook):
 
-![Execução no n8n](n8n/screenshot.png)
+![Execução no n8n](screenshots/n8n-flow.png)
 
 Print da saída do HTTP Request:
 
-![Saída do HTTP Request](n8n/screenshot-output.png)
+![Saída do HTTP Request](screenshots/n8n-output.png)
 
 ## Decisões e limitações
 
@@ -152,5 +152,6 @@ Print da saída do HTTP Request:
 backend/      API .NET 10 (Program.cs, rotas, EF Core, seeds)
 frontend/     Next.js (App Router): tickets, detalhe e dashboard
 data/         ETL (etl.py), requirements.txt, raw/ (CSV do Kaggle) e processed/ (metrics.json)
-n8n/          docker-compose.yml, workflow.json e prints
+n8n/          docker-compose.yml e workflow.json
+screenshots/  prints da interface e do fluxo no n8n
 ```
