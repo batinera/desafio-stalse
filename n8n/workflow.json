@@ -1,0 +1,65 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ticket-event",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "162ebbee-7ac4-47eb-b3ce-5ad08ed1fd7f",
+      "name": "Webhook",
+      "webhookId": "2e7adba5-6c53-4ed4-a53a-5cf930475dfd"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://httpbin.org/post",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "f380693e-4d99-4787-8cc2-66ed7dbf7f44",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "45ee55b8-31bf-4eda-a596-e8d404c7bc48",
+  "meta": {
+    "instanceId": "15a62ec55f7324439f40aed3e246d84145655afbae9e615cd307e51b0635e0b5"
+  },
+  "nodeGroups": [],
+  "id": "sIDuHBT4Ig9BokaS",
+  "tags": []
+}
